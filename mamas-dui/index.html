@@ -7,13 +7,12 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-        /* Force cursors globally */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             user-select: none;
-            cursor: default !important; 
+            cursor: default;
         }
 
         body, html {
@@ -23,15 +22,13 @@
             overflow: hidden;
             font-family: 'Inter', sans-serif;
             color: #e0e0e0;
+            pointer-events: auto; /* allow cursor hit-testing */
         }
 
-        /* Re-enable specific cursors */
         .menu-header, .toggle, .btn-action, input[type=range], .header {
-            cursor: pointer !important;
+            cursor: pointer;
         }
-        .header:active {
-            cursor: grabbing !important;
-        }
+        .header:active { cursor: grabbing; }
 
         #dui-container {
             position: absolute;
@@ -45,6 +42,7 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.7);
             display: flex;
             flex-direction: column;
+            pointer-events: auto;
         }
 
         .header {
@@ -111,12 +109,7 @@
             color: #fff;
         }
 
-        .menu-title svg {
-            width: 16px;
-            height: 16px;
-            fill: #888;
-        }
-
+        .menu-title svg { width: 16px; height: 16px; fill: #888; }
         .menu-item.active .menu-title svg { fill: #00f0ff; }
 
         .chevron {
@@ -150,7 +143,7 @@
         }
 
         .control-row:hover { background: #1a1a1a; }
-        
+
         .control-row.keyboard-focus {
             background: #222;
             outline: 1px solid #00f0ff;
@@ -248,7 +241,7 @@
 </head>
 <body>
 
-    <div id="dui-container" tabindex="-1">
+    <div id="dui-container" tabindex="0">
         <div class="header" id="drag-header">
             <h1>INSTINCT</h1>
         </div>
@@ -392,13 +385,34 @@
     </div>
 
     <script>
-        // Force window focus to capture arrow keys in DUI
+        // --- FIX: Cursor + focus capture ---
+        // FiveM needs the DUI/UI to explicitly claim focus. Without this the cursor hides
+        // and clicks route to the game world instead of the DOM.
         window.addEventListener('load', () => {
-            window.focus();
-            document.body.focus();
-            // Try to grab focus on the container
+            // Force focus on the container so keydown fires reliably.
             const container = document.getElementById('dui-container');
-            if(container) container.focus();
+            container.focus();
+
+            // Claim mouse visibility in a DUI (CEF) context.
+            // For NUI: hide the game's cursor via native; for DUI: set body cursor.
+            document.body.style.cursor = 'default';
+
+            // NUI-specific: tell the client we want mouse input back.
+            if (window.GetParentResourceName) {
+                fetch(`https://${GetParentResourceName()}/setFocus`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                    body: JSON.stringify({ focus: true })
+                }).catch(() => {});
+            }
+
+            // DUI-specific fallback: force CEF to show cursor.
+            // Not all DUI runtimes honor this, but harmless if unsupported.
+            try {
+                if (window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage(JSON.stringify({ type: 'RequestFocus' }));
+                }
+            } catch (_) {}
         });
 
         setTimeout(() => {
@@ -445,44 +459,65 @@
             const jsonStr = JSON.stringify(payload);
             console.log("[DUI Event]:", jsonStr);
 
-            if (typeof window.invokeNative !== 'undefined') {
+            if (window.GetParentResourceName) {
+                // NUI context
                 fetch(`https://${GetParentResourceName()}/duiCallback`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json; charset=UTF-8' },
                     body: jsonStr
                 }).catch(() => {});
             } else if (window.chrome && window.chrome.webview) {
+                // DUI context
                 window.chrome.webview.postMessage(jsonStr);
             } else if (window.MachoSendDuiMessage) {
+                // Macho/other DUI runtimes
                 window.MachoSendDuiMessage(jsonStr);
             }
         }
 
+        // --- FIX: Keyboard navigation that actually fires ---
+        // The old listener was attached to `window`, but in DUI/NUI contexts the
+        // window can lose focus to the game. Attach to document AND re-focus the
+        // container on any click so the keys keep landing.
         let focusIndex = -1;
-        const focusableElements = Array.from(document.querySelectorAll('[tabindex="0"]'));
+        let focusableElements = [];
 
-        // Bind to window to ensure it catches keys even if focus is lost
-        window.addEventListener('keydown', (e) => {
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) {
-                e.preventDefault();
-            } else {
-                return;
-            }
+        function rebuildFocusList() {
+            // Rebuild because toggling menu sections changes what's visible/focusable.
+            focusableElements = Array.from(
+                document.querySelectorAll('[tabindex="0"], .menu-header, .control-row[tabindex="0"]')
+            ).filter(el => {
+                // Only include elements that are actually visible in the DOM.
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+            });
+        }
 
+        rebuildFocusList();
+
+        // Clicking anywhere re-claims focus so arrow keys keep working.
+        document.addEventListener('mousedown', () => {
+            document.getElementById('dui-container').focus();
+        });
+
+        // Kill native scroll on arrow keys so they only drive the menu.
+        document.addEventListener('keydown', (e) => {
+            const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '];
+            if (!keys.includes(e.key)) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            rebuildFocusList();
             if (focusableElements.length === 0) return;
 
-            if (focusIndex >= 0) {
+            if (focusIndex >= 0 && focusableElements[focusIndex]) {
                 focusableElements[focusIndex].classList.remove('keyboard-focus');
             }
 
             if (e.key === 'ArrowDown') {
                 focusIndex = (focusIndex + 1) % focusableElements.length;
-                focusableElements[focusIndex].classList.add('keyboard-focus');
-                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
             } else if (e.key === 'ArrowUp') {
                 focusIndex = (focusIndex - 1 + focusableElements.length) % focusableElements.length;
-                focusableElements[focusIndex].classList.add('keyboard-focus');
-                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
             } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
                 if (focusIndex >= 0) {
                     const el = focusableElements[focusIndex];
@@ -494,19 +529,27 @@
                         el.querySelector('.btn-action').click();
                     }
                 }
+                return;
             } else if (e.key === 'ArrowLeft') {
                 if (focusIndex >= 0) {
                     const parentItem = focusableElements[focusIndex].closest('.menu-item');
                     if (parentItem && parentItem.classList.contains('active')) {
                         parentItem.querySelector('.menu-header').click();
-                        focusableElements[focusIndex].classList.remove('keyboard-focus');
-                        focusIndex = focusableElements.indexOf(parentItem.querySelector('.menu-header'));
-                        focusableElements[focusIndex].classList.add('keyboard-focus');
+                        rebuildFocusList();
+                        const idx = focusableElements.indexOf(parentItem.querySelector('.menu-header'));
+                        if (idx >= 0) focusIndex = idx;
                     }
                 }
+                return;
             }
-        });
 
+            if (focusableElements[focusIndex]) {
+                focusableElements[focusIndex].classList.add('keyboard-focus');
+                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
+            }
+        }, true); // capture phase so nothing else eats it
+
+        // --- FIX: Drag without losing focus ---
         const container = document.getElementById('dui-container');
         const header = document.getElementById('drag-header');
         let isDragging = false;
@@ -516,6 +559,8 @@
             isDragging = true;
             offsetX = e.clientX - container.getBoundingClientRect().left;
             offsetY = e.clientY - container.getBoundingClientRect().top;
+            // Don't let the drag steal focus from the arrow-key handler.
+            e.preventDefault();
         });
 
         document.addEventListener('mousemove', (e) => {
