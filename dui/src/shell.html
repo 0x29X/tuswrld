@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSTINCT DUI</title>
+<style>
+/* ── extracted from puta.lua (the Instinct DUI) ─────────────────────────── */
+{{STYLE}}
+</style>
+<style>
+/* ── page shell: not part of the extracted DUI ───────────────────────────── */
+html, body {
+    margin: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+body {
+    /* the DUI is drawn in vh units; zoom scales the whole overlay */
+    zoom: 1.12;
+}
+
+body.demo {
+    background:
+        radial-gradient(1100px 620px at 18% 8%, rgba(63, 155, 255, 0.18), transparent 62%),
+        radial-gradient(900px 520px at 88% 92%, rgba(255, 255, 255, 0.07), transparent 60%),
+        #0b0d10;
+}
+
+.demo-chrome { display: none; }
+body.demo .demo-chrome { display: block; }
+
+.page-hint {
+    position: fixed;
+    top: 4vh;
+    left: 14.25vh;
+    font-size: 1.35vh;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.38);
+    font-family: sans-serif;
+}
+
+.page-hint b {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+}
+
+.demo-bar {
+    position: fixed;
+    bottom: 2.2vh;
+    left: 14.25vh;
+    display: flex;
+    gap: 0.6vh;
+    flex-wrap: wrap;
+    max-width: 40vh;
+}
+
+.demo-bar button {
+    font: inherit;
+    font-family: sans-serif;
+    font-size: 1.15vh;
+    padding: 0.65vh 1.1vh;
+    border-radius: 0.5vh;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.demo-bar button:hover {
+    background: rgba(63, 155, 255, 0.2);
+    border-color: rgba(63, 155, 255, 0.5);
+}
+
+.demo-keys {
+    position: fixed;
+    bottom: 2.2vh;
+    right: 4vh;
+    font-family: sans-serif;
+    font-size: 1.15vh;
+    color: rgba(255, 255, 255, 0.35);
+    text-align: right;
+    line-height: 1.7;
+}
+
+.demo-keys span {
+    display: inline-block;
+    padding: 0.1vh 0.5vh;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.3vh;
+    color: rgba(255, 255, 255, 0.6);
+}
+</style>
+</head>
+<body>
+    <div id="menu-root">
+{{MARKUP}}
+    </div>
+
+    <div class="demo-chrome">
+        <div class="page-hint">Instinct DUI · <b>demo mode</b></div>
+        <div class="demo-bar">
+            <button data-demo="notify">Notify</button>
+            <button data-demo="progress">Progress</button>
+            <button data-demo="input">Input</button>
+            <button data-demo="watermark">Watermark</button>
+            <button data-demo="theme">Theme</button>
+        </div>
+        <div class="demo-keys">
+            <span>&uarr;</span> <span>&darr;</span> move &middot; <span>&larr;</span> <span>&rarr;</span> change value / switch tab<br>
+            click an option &middot; click a tab &middot; drag the sliders
+        </div>
+    </div>
+
+<script>
+{{MENU_JS}}
+</script>
+<script>
+{{DEMO_JS}}
+</script>
+</body>
+</html>
