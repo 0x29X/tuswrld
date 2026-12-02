@@ -7,13 +7,13 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+        /* Force cursors globally */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             user-select: none;
-            /* Force crosshair cursor to be visible */
-            cursor: default; 
+            cursor: default !important; 
         }
 
         body, html {
@@ -25,12 +25,12 @@
             color: #e0e0e0;
         }
 
-        /* Ensure interactive elements have specific cursors */
+        /* Re-enable specific cursors */
         .menu-header, .toggle, .btn-action, input[type=range], .header {
-            cursor: pointer;
+            cursor: pointer !important;
         }
         .header:active {
-            cursor: grabbing;
+            cursor: grabbing !important;
         }
 
         #dui-container {
@@ -45,8 +45,6 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.7);
             display: flex;
             flex-direction: column;
-            /* Explicit cursor on container */
-            cursor: default; 
         }
 
         .header {
@@ -93,7 +91,6 @@
 
         .menu-header:hover { background: #1a1a1a; }
 
-        /* Keyboard Navigation Focus State */
         .menu-header.keyboard-focus {
             background: #222;
             border-left: 4px solid #00f0ff;
@@ -251,7 +248,7 @@
 </head>
 <body>
 
-    <div id="dui-container">
+    <div id="dui-container" tabindex="-1">
         <div class="header" id="drag-header">
             <h1>INSTINCT</h1>
         </div>
@@ -395,6 +392,15 @@
     </div>
 
     <script>
+        // Force window focus to capture arrow keys in DUI
+        window.addEventListener('load', () => {
+            window.focus();
+            document.body.focus();
+            // Try to grab focus on the container
+            const container = document.getElementById('dui-container');
+            if(container) container.focus();
+        });
+
         setTimeout(() => {
             const acStatus = document.getElementById('ac-status');
             if (acStatus) {
@@ -453,10 +459,11 @@
         }
 
         let focusIndex = -1;
-        const focusableElements = document.querySelectorAll('[tabindex="0"]');
+        const focusableElements = Array.from(document.querySelectorAll('[tabindex="0"]'));
 
-        document.addEventListener('keydown', (e) => {
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        // Bind to window to ensure it catches keys even if focus is lost
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) {
                 e.preventDefault();
             } else {
                 return;
@@ -471,11 +478,11 @@
             if (e.key === 'ArrowDown') {
                 focusIndex = (focusIndex + 1) % focusableElements.length;
                 focusableElements[focusIndex].classList.add('keyboard-focus');
-                focusableElements[focusIndex].focus();
+                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
             } else if (e.key === 'ArrowUp') {
                 focusIndex = (focusIndex - 1 + focusableElements.length) % focusableElements.length;
                 focusableElements[focusIndex].classList.add('keyboard-focus');
-                focusableElements[focusIndex].focus();
+                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
             } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
                 if (focusIndex >= 0) {
                     const el = focusableElements[focusIndex];
@@ -493,7 +500,7 @@
                     if (parentItem && parentItem.classList.contains('active')) {
                         parentItem.querySelector('.menu-header').click();
                         focusableElements[focusIndex].classList.remove('keyboard-focus');
-                        focusIndex = Array.from(focusableElements).indexOf(parentItem.querySelector('.menu-header'));
+                        focusIndex = focusableElements.indexOf(parentItem.querySelector('.menu-header'));
                         focusableElements[focusIndex].classList.add('keyboard-focus');
                     }
                 }

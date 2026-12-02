@@ -1,628 +1,533 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>INSTINCT</title>
-<style>
-  :root{
-    --win:#121212;
-    --hd:#0a0a0a;
-    --ft:#0a0a0a;
-    --row:#161616;
-    --row-open:#1a1a1a;
-    --sub:#101010;
-    --line:#262626;
-    --line-soft:#1d1d1d;
-    --txt:#ffffff;
-    --txt-2:#b5b5b5;
-    --txt-3:#767676;
-    --cyan:#00f0ff;
-    --cyan-dim:#0a6f77;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instinct</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-  *{box-sizing:border-box;margin:0;padding:0}
+        /* Force cursors globally */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            cursor: default !important; 
+        }
 
-  html,body{
-    margin:0;padding:0;
-    width:100vw;height:100vh;
-    overflow:hidden;
-    background:transparent;                 /* the game shows through */
-    font-family:'Inter','Segoe UI',Roboto,Arial,sans-serif;
-  }
-  body{color:var(--txt);user-select:none;-webkit-font-smoothing:antialiased}
+        body, html {
+            width: 100vw;
+            height: 100vh;
+            background: transparent;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            color: #e0e0e0;
+        }
 
-  /* ═════════════════════ window ═════════════════════ */
-  .menu{
-    position:absolute;top:0;left:0;          /* placed by JS */
-    z-index:9999;
-    width:400px;
-    background:var(--win);
-    border:1px solid var(--line);
-    border-radius:0;
-    box-shadow:0 20px 55px rgba(0,0,0,.70), 0 0 0 1px rgba(0,0,0,.85);
-  }
-  .menu.dragging{box-shadow:0 28px 70px rgba(0,0,0,.85), 0 0 0 1px rgba(0,240,255,.18)}
+        /* Re-enable specific cursors */
+        .menu-header, .toggle, .btn-action, input[type=range], .header {
+            cursor: pointer !important;
+        }
+        .header:active {
+            cursor: grabbing !important;
+        }
 
-  /* ═════════════════════ header ═════════════════════ */
-  .hd{
-    position:relative;
-    height:46px;
-    background:var(--hd);
-    border-bottom:1px solid var(--line-soft);
-    display:flex;align-items:center;justify-content:center;
-    cursor:grab;
-  }
-  .hd:active{cursor:grabbing}
-  .hd .title{
-    font-size:17px;
-    font-weight:800;
-    letter-spacing:.34em;
-    text-transform:uppercase;
-    color:#fff;
-    text-indent:.34em;                       /* balance the letter-spacing */
-    text-shadow:0 1px 0 #000, 0 0 14px rgba(0,240,255,.12);
-  }
-  .hd::after{
-    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
-    background:linear-gradient(90deg,transparent,rgba(0,240,255,.30),transparent);
-  }
+        #dui-container {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            width: 380px;
+            background: #121212;
+            border: 1px solid #222;
+            border-radius: 4px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+        }
 
-  /* ═════════════════════ accordion ═════════════════════ */
-  .cats{display:flex;flex-direction:column}
+        .header {
+            height: 50px;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #222;
+            border-radius: 4px 4px 0 0;
+        }
 
-  .cat{
-    border-bottom:1px solid #191919;
-    background:var(--row);
-    border-left:4px solid transparent;
-    transition:background .09s linear,border-color .09s linear;
-  }
-  .cat:last-child{border-bottom:none}
-  .cat.open{background:var(--row-open);border-left-color:var(--cyan)}
+        .header h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #fff;
+            pointer-events: none;
+        }
 
-  .cat-hd{
-    display:flex;align-items:center;gap:11px;
-    height:38px;padding:0 11px 0 9px;
-    cursor:pointer;
-  }
-  .cat:hover > .cat-hd{background:#1b1b1b}
-  .cat.open > .cat-hd{background:var(--row-open)}
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
 
-  .cat-hd .ico{width:15px;height:15px;flex:0 0 15px;display:grid;place-items:center;color:#e6e6e6}
-  .cat-hd .ico svg{width:15px;height:15px;fill:currentColor;display:block}
-  .cat.open .ico{color:#fff}
+        .menu-list::-webkit-scrollbar { width: 4px; }
+        .menu-list::-webkit-scrollbar-track { background: #121212; }
+        .menu-list::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+        .menu-list::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
 
-  .cat-hd .lbl{flex:1;font-size:13px;color:#fff;letter-spacing:.01em}
-  .cat-hd .chev{
-    font-size:9px;line-height:1;color:var(--txt-3);
-    transition:transform .12s linear,color .12s linear;
-  }
-  .cat.open .chev{transform:rotate(90deg);color:var(--cyan)}
+        .menu-item { border-bottom: 1px solid #222; }
 
-  /* sub-menu */
-  .panel{display:none;background:var(--sub);border-top:1px solid #1a1a1a;padding:3px 0 5px}
-  .cat.open .panel{display:block;animation:drop .1s linear}
-  @keyframes drop{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #151515;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
 
-  .row{
-    display:flex;align-items:center;gap:10px;
-    min-height:32px;padding:5px 11px 5px 28px;
-    position:relative;
-  }
-  .row::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:1px;background:#1f1f1f}
-  .row:hover{background:#171717;box-shadow:inset 0 0 0 1px rgba(0,240,255,.45)}
-  .row .n{flex:1;min-width:0;font-size:12px;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row:hover .n{color:#fff}
-  .row .c{flex:0 0 auto;display:flex;align-items:center;gap:7px}
+        .menu-header:hover { background: #1a1a1a; }
 
-  /* toggle */
-  .tgl{
-    width:13px;height:13px;border-radius:50%;
-    border:1px solid #3d3d3d;background:transparent;
-    padding:0;cursor:pointer;flex:0 0 13px;
-  }
-  .tgl:hover{border-color:var(--cyan-dim)}
-  .tgl.on{
-    background:var(--cyan);border-color:var(--cyan);
-    box-shadow:0 0 7px rgba(0,240,255,.85), inset 0 0 3px rgba(255,255,255,.45);
-  }
+        .menu-header.keyboard-focus {
+            background: #222;
+            border-left: 4px solid #00f0ff;
+            outline: none;
+        }
 
-  /* slider */
-  .sl{display:flex;align-items:center;gap:8px}
-  .sl .track{position:relative;width:108px;height:3px;border-radius:2px;background:#2a2a2a;cursor:pointer}
-  .sl .fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--cyan);box-shadow:0 0 7px rgba(0,240,255,.5)}
-  .sl .knob{
-    position:absolute;top:50%;width:9px;height:9px;border-radius:50%;
-    background:#fff;transform:translate(-50%,-50%);
-    box-shadow:0 0 0 2px rgba(0,240,255,.28), 0 1px 3px rgba(0,0,0,.8);
-    pointer-events:none;
-  }
-  .sl .val{min-width:38px;text-align:right;font-size:11px;color:var(--txt-3);font-variant-numeric:tabular-nums}
-  .sl.changed .val{color:var(--cyan)}
+        .menu-item.active .menu-header {
+            background: #1a1a1a;
+            border-left: 4px solid #00f0ff;
+        }
 
-  /* dropdown */
-  .dd{position:relative}
-  .dd-btn{
-    display:flex;align-items:center;gap:6px;
-    min-width:94px;max-width:132px;
-    padding:3px 7px;
-    background:#0b0b0b;border:1px solid #2c2c2c;
-    color:#fff;font-family:inherit;font-size:11px;cursor:pointer;
-  }
-  .dd-btn:hover{border-color:var(--cyan-dim)}
-  .dd-btn .t{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dd-btn .car{color:var(--cyan);font-size:7px;line-height:1}
-  .dd.open .dd-btn{border-color:var(--cyan)}
-  .dd-list{
-    position:absolute;right:0;top:calc(100% + 3px);
-    min-width:100%;max-width:170px;max-height:132px;overflow-y:auto;
-    background:#0a0a0a;border:1px solid #2c2c2c;
-    box-shadow:0 12px 26px rgba(0,0,0,.85), 0 0 14px rgba(0,240,255,.10);
-    z-index:30;display:none;
-    scrollbar-width:thin;scrollbar-color:#0a6f77 #0d0d0d;
-  }
-  .dd.open .dd-list{display:block}
-  .dd-opt{padding:5px 8px;font-size:11px;color:var(--txt-2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dd-opt:hover{background:#0f2226;color:#fff}
-  .dd-opt.sel{color:var(--cyan);background:#0b1a1d}
+        .menu-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+        }
 
-  /* action button */
-  .btn{
-    padding:3px 9px;
-    background:transparent;border:1px solid var(--cyan-dim);
-    color:var(--cyan);font-family:inherit;font-size:10px;
-    letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
-  }
-  .btn:hover{background:rgba(0,240,255,.14);border-color:var(--cyan);color:#fff}
-  .btn:active{transform:translateY(1px)}
+        .menu-title svg {
+            width: 16px;
+            height: 16px;
+            fill: #888;
+        }
 
-  /* AC readout row */
-  .ac-row{
-    display:flex;align-items:center;gap:8px;
-    padding:7px 11px 7px 28px;
-    font-size:11.5px;color:var(--txt-2);
-    background:#0e0e0e;
-    border-bottom:1px solid #171717;
-  }
-  .ac-row .dot{
-    width:6px;height:6px;border-radius:50%;
-    background:#b58900;box-shadow:0 0 7px rgba(181,137,0,.8);
-    animation:pulse 1s ease-in-out infinite;
-  }
-  .ac-row.ready .dot{background:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,.85);animation:none}
-  .ac-row b{color:#fff;font-weight:600}
-  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+        .menu-item.active .menu-title svg { fill: #00f0ff; }
 
-  /* ═════════════════════ footer ═════════════════════ */
-  .ft{
-    height:22px;display:flex;align-items:center;padding:0 11px;
-    background:var(--ft);border-top:1px solid var(--line-soft);
-    font-size:9px;letter-spacing:.07em;color:#4f4f4f;
-  }
-  .ft .ac{color:#2c686f}
-  .ft .r{margin-left:auto;color:#616161}
+        .chevron {
+            font-size: 14px;
+            color: #555;
+            transition: transform 0.2s;
+        }
 
-  /* ═════════════════════ toast ═════════════════════ */
-  .toasts{
-    position:absolute;left:50%;transform:translateX(-50%);bottom:12px;
-    display:flex;flex-direction:column;gap:4px;align-items:center;
-    z-index:10000;pointer-events:none;
-  }
-  .toast{
-    font-size:9.5px;letter-spacing:.05em;color:#d8fdff;
-    background:rgba(0,26,30,.94);border:1px solid rgba(0,240,255,.42);
-    padding:3px 8px;
-    animation:tin .12s linear both;
-  }
-  .toast.out{animation:tout .14s linear both}
-  @keyframes tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-  @keyframes tout{to{opacity:0;transform:translateY(5px)}}
-</style>
+        .menu-item.active .chevron {
+            transform: rotate(90deg);
+            color: #00f0ff;
+        }
+
+        .menu-content {
+            display: none;
+            background: #0e0e0e;
+            padding: 5px 0;
+            border-left: 4px solid #00f0ff;
+        }
+
+        .menu-item.active .menu-content { display: block; }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px 10px 35px;
+            font-size: 12px;
+            color: #ccc;
+            transition: background 0.2s;
+        }
+
+        .control-row:hover { background: #1a1a1a; }
+        
+        .control-row.keyboard-focus {
+            background: #222;
+            outline: 1px solid #00f0ff;
+            outline-offset: -1px;
+        }
+
+        .toggle {
+            width: 28px;
+            height: 14px;
+            background: #333;
+            border-radius: 7px;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 10px;
+            height: 10px;
+            background: #888;
+            border-radius: 50%;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .toggle.on { background: #00f0ff; }
+        .toggle.on::after { transform: translateX(14px); background: #000; }
+
+        .slider-container { display: flex; align-items: center; gap: 10px; }
+        .slider-val { font-size: 11px; color: #888; width: 30px; text-align: right; }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 90px;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #00f0ff;
+            margin-top: -4px;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        .btn-action {
+            background: #222;
+            border: 1px solid #333;
+            color: #ccc;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover, .btn-action.keyboard-focus {
+            background: #00f0ff;
+            color: #000;
+            border-color: #00f0ff;
+        }
+
+        .ac-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px 10px 35px;
+            font-size: 12px;
+            background: #1a1a1a;
+            color: #fff;
+            border-top: 1px solid #222;
+        }
+        .ac-badge span.ac-status { color: #ff4444; font-weight: 600; }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            font-size: 10px;
+            color: #666;
+            background: #0a0a0a;
+            border-top: 1px solid #222;
+            border-radius: 0 0 4px 4px;
+        }
+    </style>
 </head>
 <body>
 
-<section class="menu" id="menu">
-  <header class="hd" id="hd"><span class="title">Instinct</span></header>
-  <nav class="cats" id="cats"></nav>
-  <footer class="ft">
-    <span>Instinct <span class="ac">|</span> AC: Reaper</span>
-    <span class="r">2/8</span>
-  </footer>
-</section>
+    <div id="dui-container" tabindex="-1">
+        <div class="header" id="drag-header">
+            <h1>INSTINCT</h1>
+        </div>
 
-<div class="toasts" id="toasts"></div>
+        <div class="menu-list" id="menu-list">
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        Player
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>Godmode</span><div class="toggle" onclick="toggleLua(this, 'Godmode')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Invisible</span><div class="toggle" onclick="toggleLua(this, 'Invisible')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Drag Player</span><button class="btn-action" onclick="btnLua('DragPlayer')">Execute</button></div>
+                </div>
+            </div>
 
-<script>
-"use strict";
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M4 1h16c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V3c0-1.1.9-2 2-2zm0 14h16c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-4c0-1.1.9-2 2-2z"/></svg>
+                        Server
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="ac-badge">
+                        <span>Detected AC:</span>
+                        <span class="ac-status" id="ac-status">Scanning...</span>
+                    </div>
+                    <div class="control-row" tabindex="0"><span>Bypass Anti-Cheat</span><div class="toggle" onclick="toggleLua(this, 'BypassAC')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Fast Respawn</span><div class="toggle" onclick="toggleLua(this, 'FastRespawn')"></div></div>
+                </div>
+            </div>
 
-/* ══════════════════════════════════════════════════════════════════
-   ICONS — clean white/grey glyphs
-   ══════════════════════════════════════════════════════════════════ */
-const ICONS = {
-  user:      "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2z",
-  server:    "M3 4h18v6H3V4zm0 10h18v6H3v-6zm3.5-8a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0 10a1 1 0 1 0 0 2 1 1 0 0 0 0-2z",
-  crosshair: "M11 2h2v5.2A5 5 0 0 0 12 7a5 5 0 0 0-1 .2V2zM2 11h5.2A5 5 0 0 0 7 12c0 .3 0 .7.2 1H2v-2zm20 0h-5.2c.1.3.2.7.2 1 0 .3-.1.7-.2 1H22v-2zM11 22h2v-5.2c-.3.1-.7.2-1 .2s-.7-.1-1-.2V22zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
-  eye:       "M12 5C6.9 5 2.9 8.6 1.5 12c1.4 3.4 5.4 7 10.5 7s9.1-3.6 10.5-7C21.1 8.6 17.1 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.2a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z",
-  car:       "M4.2 12.6 6 7.8A3 3 0 0 1 8.8 6h6.4A3 3 0 0 1 18 7.8l1.8 4.8V18a1 1 0 0 1-1 1h-1.4a1 1 0 0 1-1-1v-.8H7.6V18a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1v-5.4zm2.4-.6h10.8l-1.2-3.2a1 1 0 0 0-.9-.6H8.7a1 1 0 0 0-.9.6L6.6 12zm.9 2.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm9 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z",
-  pin:       "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z",
-  bolt:      "M13 2 4 14h6l-1 8 9-12h-6l1-8z",
-  gear:      "M10.3 2h3.4l.5 2.4c.7.2 1.4.5 2 .9l2.2-1.1 2.4 2.4-1.1 2.2c.4.6.7 1.3.9 2l2.4.5v3.4l-2.4.5c-.2.7-.5 1.4-.9 2l1.1 2.2-2.4 2.4-2.2-1.1c-.6.4-1.3.7-2 .9l-.5 2.4h-3.4l-.5-2.4c-.7-.2-1.4-.5-2-.9l-2.2 1.1-2.4-2.4 1.1-2.2c-.4-.6-.7-1.3-.9-2L2 13.7v-3.4l2.4-.5c.2-.7.5-1.4.9-2L4.2 5.6 6.6 3.2l2.2 1.1c.6-.4 1.3-.7 2-.9L10.3 2zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"
-};
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                        Combat
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>Aimbot</span><div class="toggle" onclick="toggleLua(this, 'Aimbot')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Rage Bot</span><div class="toggle" onclick="toggleLua(this, 'RageBot')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Silent Aim</span><div class="toggle" onclick="toggleLua(this, 'SilentAim')"></div></div>
+                    <div class="control-row" tabindex="0">
+                        <span>FOV</span>
+                        <div class="slider-container">
+                            <input type="range" min="0" max="180" value="90" oninput="sliderLua(this, 'FOV', this.value)">
+                            <span class="slider-val">90</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-/* ══════════════════════════════════════════════════════════════════
-   FEATURES
-   ══════════════════════════════════════════════════════════════════ */
-const CATS = [
-  { id: "player", label: "Player", icon: "user", items: [
-    { t: "toggle", n: "Godmode",   f: "Godmode",   on: false },
-    { t: "toggle", n: "Invisible", f: "Invisible", on: false },
-    { t: "button", n: "Drag Player", f: "DragPlayer" }
-  ]},
-  { id: "server", label: "Server", icon: "server", items: [
-    { t: "ac" },
-    { t: "toggle", n: "Bypass Anti-Cheat", f: "BypassAnticheat", on: false }
-  ]},
-  { id: "combat", label: "Combat", icon: "crosshair", items: [
-    { t: "toggle",   n: "Aimbot",      f: "Aimbot",      on: false },
-    { t: "toggle",   n: "Silent Aim",  f: "SilentAim",   on: false },
-    { t: "toggle",   n: "Rage Bot",    f: "RageBot",     on: false },
-    { t: "toggle",   n: "Trigger Bot", f: "TriggerBot",  on: false },
-    { t: "dropdown", n: "Aim Key",     f: "AimKey",  v: ["Shoot", "Aim"], i: 0 },
-    { t: "slider",   n: "FOV",         f: "FOV",     min: 1, max: 200, step: 1, val: 90 },
-    { t: "dropdown", n: "Hitbox",      f: "Hitbox",  v: ["Head", "Neck"], i: 0 }
-  ]},
-  { id: "visuals", label: "Visuals", icon: "eye", items: [
-    { t: "toggle", n: "Player ESP",        f: "PlayerESP",   on: false },
-    { t: "toggle", n: "ESP Bone / Skeleton", f: "Skeleton",  on: false },
-    { t: "toggle", n: "Nametags",          f: "Nametags",    on: false },
-    { t: "toggle", n: "Box ESP",           f: "BoxESP",      on: false },
-    { t: "toggle", n: "Health Bar",        f: "HealthBar",   on: false },
-    { t: "toggle", n: "Distance",          f: "Distance",    on: false },
-    { t: "toggle", n: "Freecam",           f: "Freecam",     on: false },
-    { t: "slider", n: "Freecam Speed",     f: "FreecamSpeed", min: 0.25, max: 5, step: 0.25, val: 1 }
-  ]},
-  { id: "vehicle", label: "Vehicle", icon: "car", items: [
-    { t: "button", n: "Explode Vehicle",  f: "ExplodeVehicle" },
-    { t: "slider", n: "Speed Multiplier", f: "SpeedMultiplier", min: 1, max: 5, step: 0.1, val: 1.5 }
-  ]},
-  { id: "teleport", label: "Teleport", icon: "pin", items: [
-    { t: "button",   n: "Teleport to Waypoint", f: "TeleportWaypoint" },
-    { t: "dropdown", n: "Teleport to Player",   f: "TeleportTarget", v: ["Nearest", "Tommy [24]", "Ray [31]", "Kez [12]"], i: 0 },
-    { t: "button",   n: "Teleport",             f: "TeleportToPlayer" }
-  ]},
-  { id: "exploits", label: "Exploits", icon: "bolt", items: [
-    { t: "button", n: "Kill All",   f: "KillAll" },
-    { t: "toggle", n: "Spam Chat",  f: "SpamChat", on: false }
-  ]},
-  { id: "settings", label: "Settings", icon: "gear", items: [
-    { t: "slider",   n: "UI Scale",      f: "UIScale", min: 80, max: 130, step: 5, val: 100 },
-    { t: "dropdown", n: "Menu Key",      f: "MenuKey", v: ["H", "F1", "Insert", "Delete"], i: 0 },
-    { t: "toggle",   n: "Show Keybinds", f: "ShowKeybinds", on: false }
-  ]}
-];
+            <div class="menu-item active">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                        Visuals
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>Player ESP</span><div class="toggle" onclick="toggleLua(this, 'PlayerESP')"></div></div>
+                    <div class="control-row" tabindex="0"><span>ESP Bone</span><div class="toggle" onclick="toggleLua(this, 'ESPBone')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Nametags</span><div class="toggle" onclick="toggleLua(this, 'Nametags')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Box ESP</span><div class="toggle" onclick="toggleLua(this, 'BoxESP')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Health Bar</span><div class="toggle" onclick="toggleLua(this, 'HealthBar')"></div></div>
+                    <div class="control-row" tabindex="0"><span>Freecam</span><div class="toggle" onclick="toggleLua(this, 'Freecam')"></div></div>
+                </div>
+            </div>
 
-/* ══════════════════════════════════════════════════════════════════
-   STATE
-   ══════════════════════════════════════════════════════════════════ */
-const state = {
-  open: "combat",
-  ac: { status: "checking", name: null }
-};
-const values = {};
-CATS.forEach((c) => c.items.forEach((it) => {
-  if (!it.n) return;
-  values[c.id + "::" + it.n] = { on: !!it.on, i: it.i ?? 0, val: it.val };
-}));
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+                        Vehicle
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>Explode Vehicle</span><button class="btn-action" onclick="btnLua('ExplodeVehicle')">Execute</button></div>
+                </div>
+            </div>
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-const decimals = (step) => { const s = String(step); return s.includes(".") ? (s.split(".")[1] || "").length : 0; };
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        Teleport
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>TP to Waypoint</span><button class="btn-action" onclick="btnLua('TPWaypoint')">Execute</button></div>
+                </div>
+            </div>
 
-/* ══════════════════════════════════════════════════════════════════
-   LUA EVENT BRIDGE
-   payload: { type: "Toggle"|"Action"|"Slider"|"Dropdown", feature, state|value }
-   ══════════════════════════════════════════════════════════════════ */
-window.__events = [];
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        Exploits
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>Kill All</span><button class="btn-action" onclick="btnLua('KillAll')">Execute</button></div>
+                </div>
+            </div>
 
-function postToHost(payload) {
-  const json = JSON.stringify(payload);
+            <div class="menu-item">
+                <div class="menu-header" tabindex="0">
+                    <div class="menu-title">
+                        <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+                        Settings
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="menu-content">
+                    <div class="control-row" tabindex="0"><span>Menu Scale</span>
+                        <div class="slider-container">
+                            <input type="range" min="0.5" max="1.5" step="0.1" value="1" oninput="sliderLua(this, 'Scale', this.value)">
+                            <span class="slider-val">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-  /* 1 — WebView2 / CEF host object */
-  try {
-    if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
-      window.chrome.webview.postMessage(json);
-      return "webview";
-    }
-  } catch (_) {}
+        <div class="footer">
+            <span>Instinct | AC: Reaper</span>
+            <span>2/8</span>
+        </div>
+    </div>
 
-  /* 2 — NUI fetch, only when the FiveM parent resource name is exposed */
-  try {
-    if (typeof window.GetParentResourceName === "function") {
-      fetch(`https://${window.GetParentResourceName()}/instinct`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=UTF-8" },
-        body: json
-      }).catch(() => {});
-      return "nui";
-    }
-  } catch (_) {}
+    <script>
+        // Force window focus to capture arrow keys in DUI
+        window.addEventListener('load', () => {
+            window.focus();
+            document.body.focus();
+            // Try to grab focus on the container
+            const container = document.getElementById('dui-container');
+            if(container) container.focus();
+        });
 
-  /* 3 — Macho executor DUI handle, if present */
-  try {
-    if (typeof window.MachoSendDuiMessage === "function" && window.DUI_HANDLE) {
-      window.MachoSendDuiMessage(window.DUI_HANDLE, json);
-      return "macho";
-    }
-  } catch (_) {}
+        setTimeout(() => {
+            const acStatus = document.getElementById('ac-status');
+            if (acStatus) {
+                acStatus.innerText = "Fiveguard";
+                acStatus.style.color = "#ff4444";
+            }
+        }, 2000);
 
-  return "console";
-}
+        document.querySelectorAll('.menu-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const parent = header.parentElement;
+                const isActive = parent.classList.contains('active');
 
-function sendLuaEvent(type, data) {
-  const payload = Object.assign({ type }, data || {});
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    item.classList.remove('active');
+                });
 
-  window.__events.push(payload);
-  if (window.__events.length > 200) window.__events.shift();
+                if (!isActive) {
+                    parent.classList.add('active');
+                    parent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        });
 
-  const via = postToHost(payload);
-  console.log(`[INSTINCT] ${type} -> ${JSON.stringify(payload)} (via ${via})`);
+        function toggleLua(el, feature) {
+            el.classList.toggle('on');
+            const isOn = el.classList.contains('on');
+            sendLuaEvent('UpdateFeature', { feature: feature, state: isOn });
+        }
 
-  const detail = payload.state !== undefined ? String(payload.state)
-               : payload.value !== undefined ? String(payload.value)
-               : "";
-  toast(`${payload.feature || type}${detail ? " -> " + detail : ""}`);
-  return payload;
-}
+        function sliderLua(el, feature, value) {
+            el.nextElementSibling.innerText = value;
+            sendLuaEvent('UpdateSlider', { feature: feature, value: parseFloat(value) });
+        }
 
-function toast(msg) {
-  const el = document.createElement("div");
-  el.className = "toast";
-  el.textContent = msg;
-  $("toasts").appendChild(el);
-  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 150); }, 950);
-}
+        function btnLua(action) {
+            sendLuaEvent('ExecuteAction', { action: action });
+        }
 
-/* ══════════════════════════════════════════════════════════════════
-   RENDER
-   ══════════════════════════════════════════════════════════════════ */
-function controlHtml(cat, item) {
-  const st = values[cat.id + "::" + item.n];
+        function sendLuaEvent(eventName, data) {
+            const payload = { type: eventName, data: data };
+            const jsonStr = JSON.stringify(payload);
+            console.log("[DUI Event]:", jsonStr);
 
-  if (item.t === "toggle") {
-    return `<button class="tgl${st.on ? " on" : ""}" data-act="toggle" data-cat="${cat.id}" data-name="${esc(item.n)}"
-      aria-pressed="${st.on}" aria-label="${esc(item.n)}"></button>`;
-  }
+            if (typeof window.invokeNative !== 'undefined') {
+                fetch(`https://${GetParentResourceName()}/duiCallback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                    body: jsonStr
+                }).catch(() => {});
+            } else if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(jsonStr);
+            } else if (window.MachoSendDuiMessage) {
+                window.MachoSendDuiMessage(jsonStr);
+            }
+        }
 
-  if (item.t === "slider") {
-    const dec = decimals(item.step);
-    const pct = ((st.val - item.min) / (item.max - item.min)) * 100;
-    return `<span class="sl" data-act="slider" data-cat="${cat.id}" data-name="${esc(item.n)}"
-        data-min="${item.min}" data-max="${item.max}" data-step="${item.step}" data-dec="${dec}">
-      <span class="track"><span class="fill" style="width:${pct}%"></span><span class="knob" style="left:${pct}%"></span></span>
-      <span class="val">${Number(st.val).toFixed(dec)}</span>
-    </span>`;
-  }
+        let focusIndex = -1;
+        const focusableElements = Array.from(document.querySelectorAll('[tabindex="0"]'));
 
-  if (item.t === "dropdown") {
-    return `<span class="dd" data-act="dd" data-cat="${cat.id}" data-name="${esc(item.n)}">
-      <button class="dd-btn" type="button"><span class="t">${esc(item.v[st.i])}</span><span class="car">&#9660;</span></button>
-      <span class="dd-list">${item.v.map((v, i) =>
-        `<span class="dd-opt${i === st.i ? " sel" : ""}" data-i="${i}">${esc(v)}</span>`).join("")}</span>
-    </span>`;
-  }
+        // Bind to window to ensure it catches keys even if focus is lost
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) {
+                e.preventDefault();
+            } else {
+                return;
+            }
 
-  if (item.t === "button") {
-    return `<button class="btn" data-act="button" data-cat="${cat.id}" data-name="${esc(item.n)}">run</button>`;
-  }
+            if (focusableElements.length === 0) return;
 
-  return "";
-}
+            if (focusIndex >= 0) {
+                focusableElements[focusIndex].classList.remove('keyboard-focus');
+            }
 
-function acRowHtml() {
-  const ready = state.ac.status === "ready";
-  return `<div class="ac-row${ready ? " ready" : ""}" id="acRow">
-    <span class="dot"></span>
-    <span>Detected AC: <b>${ready ? esc(state.ac.name) : "[Checking...]"}</b></span>
-  </div>`;
-}
+            if (e.key === 'ArrowDown') {
+                focusIndex = (focusIndex + 1) % focusableElements.length;
+                focusableElements[focusIndex].classList.add('keyboard-focus');
+                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp') {
+                focusIndex = (focusIndex - 1 + focusableElements.length) % focusableElements.length;
+                focusableElements[focusIndex].classList.add('keyboard-focus');
+                focusableElements[focusIndex].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+                if (focusIndex >= 0) {
+                    const el = focusableElements[focusIndex];
+                    if (el.classList.contains('menu-header')) {
+                        el.click();
+                    } else if (el.querySelector('.toggle')) {
+                        el.querySelector('.toggle').click();
+                    } else if (el.querySelector('.btn-action')) {
+                        el.querySelector('.btn-action').click();
+                    }
+                }
+            } else if (e.key === 'ArrowLeft') {
+                if (focusIndex >= 0) {
+                    const parentItem = focusableElements[focusIndex].closest('.menu-item');
+                    if (parentItem && parentItem.classList.contains('active')) {
+                        parentItem.querySelector('.menu-header').click();
+                        focusableElements[focusIndex].classList.remove('keyboard-focus');
+                        focusIndex = focusableElements.indexOf(parentItem.querySelector('.menu-header'));
+                        focusableElements[focusIndex].classList.add('keyboard-focus');
+                    }
+                }
+            }
+        });
 
-function render() {
-  $("cats").innerHTML = CATS.map((cat) => {
-    const open = cat.id === state.open;
-    const body = cat.items.map((item) => {
-      if (item.t === "ac") return acRowHtml();
-      return `<div class="row"><span class="n">${esc(item.n)}</span><span class="c">${controlHtml(cat, item)}</span></div>`;
-    }).join("");
+        const container = document.getElementById('dui-container');
+        const header = document.getElementById('drag-header');
+        let isDragging = false;
+        let offsetX, offsetY;
 
-    return `<div class="cat${open ? " open" : ""}" data-cat="${cat.id}">
-      <div class="cat-hd" data-head="${cat.id}" role="button" aria-expanded="${open}" tabindex="0">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="${ICONS[cat.icon]}"/></svg></span>
-        <span class="lbl">${esc(cat.label)}</span>
-        <span class="chev">&#10095;</span>
-      </div>
-      <div class="panel">${body}</div>
-    </div>`;
-  }).join("");
+        header.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            offsetX = e.clientX - container.getBoundingClientRect().left;
+            offsetY = e.clientY - container.getBoundingClientRect().top;
+        });
 
-  bind();
-}
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            container.style.transform = 'none';
+            container.style.left = `${e.clientX - offsetX}px`;
+            container.style.top = `${e.clientY - offsetY}px`;
+        });
 
-/* ══════════════════════════════════════════════════════════════════
-   BINDINGS
-   ══════════════════════════════════════════════════════════════════ */
-function bind() {
-  /* accordion */
-  $("cats").querySelectorAll(".cat-hd").forEach((head) => {
-    const run = () => {
-      const id = head.dataset.head;
-      state.open = state.open === id ? null : id;
-      render();
-    };
-    head.addEventListener("click", run);
-    head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(); } });
-  });
-
-  /* toggles */
-  $("cats").querySelectorAll('[data-act="toggle"]').forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const cat = CATS.find((c) => c.id === btn.dataset.cat);
-      const item = cat.items.find((i) => i.n === btn.dataset.name);
-      const st = values[cat.id + "::" + item.n];
-      st.on = !st.on;
-      btn.classList.toggle("on", st.on);
-      btn.setAttribute("aria-pressed", String(st.on));
-      sendLuaEvent("Toggle", { feature: item.f, state: st.on });
-    });
-  });
-
-  /* sliders */
-  $("cats").querySelectorAll('[data-act="slider"]').forEach((sl) => {
-    const cat = CATS.find((c) => c.id === sl.dataset.cat);
-    const item = cat.items.find((i) => i.n === sl.dataset.name);
-    const st = values[cat.id + "::" + item.n];
-    const min = Number(sl.dataset.min), max = Number(sl.dataset.max), step = Number(sl.dataset.step), dec = Number(sl.dataset.dec);
-    const track = sl.querySelector(".track"), fill = sl.querySelector(".fill"), knob = sl.querySelector(".knob"), out = sl.querySelector(".val");
-
-    const paint = (v) => {
-      const pct = ((v - min) / (max - min)) * 100;
-      fill.style.width = pct + "%";
-      knob.style.left = pct + "%";
-      out.textContent = Number(v).toFixed(dec);
-      sl.classList.toggle("changed", Math.abs(v - item.val) > 1e-9);
-    };
-
-    const valueAt = (ev) => {
-      const r = track.getBoundingClientRect();
-      const p = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1);
-      const raw = min + p * (max - min);
-      const snapped = Math.round(raw / step) * step;
-      return Math.min(Math.max(Number(snapped.toFixed(dec)), min), max);
-    };
-
-    const move = (ev) => { st.val = valueAt(ev); paint(st.val); };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      sl.classList.remove("drag");
-      sendLuaEvent("Slider", { feature: item.f, value: Number(st.val.toFixed(dec)) });
-    };
-
-    sl.addEventListener("pointerdown", (ev) => {
-      ev.preventDefault();
-      sl.classList.add("drag");
-      move(ev);
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-    });
-
-    paint(Number(st.val));
-  });
-
-  /* dropdowns */
-  $("cats").querySelectorAll('[data-act="dd"]').forEach((dd) => {
-    const cat = CATS.find((c) => c.id === dd.dataset.cat);
-    const item = cat.items.find((i) => i.n === dd.dataset.name);
-    const st = values[cat.id + "::" + item.n];
-    const label = dd.querySelector(".t");
-
-    dd.querySelector(".dd-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = dd.classList.contains("open");
-      document.querySelectorAll(".dd.open").forEach((d) => d.classList.remove("open"));
-      dd.classList.toggle("open", !open);
-    });
-
-    dd.querySelectorAll(".dd-opt").forEach((opt) => {
-      opt.addEventListener("click", (e) => {
-        e.stopPropagation();
-        st.i = Number(opt.dataset.i);
-        label.textContent = item.v[st.i];
-        dd.querySelectorAll(".dd-opt").forEach((o) => o.classList.remove("sel"));
-        opt.classList.add("sel");
-        dd.classList.remove("open");
-        sendLuaEvent("Dropdown", { feature: item.f, value: item.v[st.i] });
-      });
-    });
-  });
-
-  /* buttons */
-  $("cats").querySelectorAll('[data-act="button"]').forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cat = CATS.find((c) => c.id === btn.dataset.cat);
-      const item = cat.items.find((i) => i.n === btn.dataset.name);
-      sendLuaEvent("Action", { feature: item.f });
-    });
-  });
-}
-
-document.addEventListener("click", () => document.querySelectorAll(".dd.open").forEach((d) => d.classList.remove("open")));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".dd.open").forEach((d) => d.classList.remove("open")); });
-
-/* ══════════════════════════════════════════════════════════════════
-   DRAG — header is the handle
-   ══════════════════════════════════════════════════════════════════ */
-const menu = $("menu"), hd = $("hd");
-
-function place(x, y) {
-  const w = menu.offsetWidth, h = menu.offsetHeight;
-  menu.style.left = Math.min(Math.max(0, x), Math.max(0, window.innerWidth - w)) + "px";
-  menu.style.top = Math.min(Math.max(0, y), Math.max(0, window.innerHeight - h)) + "px";
-}
-
-function center() {
-  place((window.innerWidth - menu.offsetWidth) / 2, (window.innerHeight - menu.offsetHeight) / 2);
-}
-
-let drag = null;
-
-hd.addEventListener("pointerdown", (e) => {
-  if (e.button !== 0) return;
-  const r = menu.getBoundingClientRect();
-  drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-  menu.classList.add("dragging");
-  try { hd.setPointerCapture(e.pointerId); } catch (_) {}
-  e.preventDefault();
-});
-
-hd.addEventListener("pointermove", (e) => {
-  if (!drag) return;
-  place(e.clientX - drag.dx, e.clientY - drag.dy);
-});
-
-const endDrag = (e) => {
-  if (!drag) return;
-  drag = null;
-  menu.classList.remove("dragging");
-  try { hd.releasePointerCapture(e.pointerId); } catch (_) {}
-};
-hd.addEventListener("pointerup", endDrag);
-hd.addEventListener("pointercancel", endDrag);
-
-window.addEventListener("resize", () => {
-  const r = menu.getBoundingClientRect();
-  place(r.left, r.top);
-});
-
-/* ══════════════════════════════════════════════════════════════════
-   ANTI-CHEAT DETECTION SIMULATION — resolves 2s after boot
-   ══════════════════════════════════════════════════════════════════ */
-setTimeout(() => {
-  state.ac = { status: "ready", name: Math.random() < 0.5 ? "Fiveguard" : "Reaper" };
-
-  const row = $("acRow");
-  if (row) {
-    row.classList.add("ready");
-    row.innerHTML = `<span class="dot"></span><span>Detected AC: <b>${esc(state.ac.name)}</b></span>`;
-  }
-  sendLuaEvent("Detection", { feature: "AntiCheat", value: state.ac.name });
-}, 2000);
-
-/* ══════════════════════════════════════════════════════════════════
-   BOOT
-   ══════════════════════════════════════════════════════════════════ */
-render();
-center();
-</script>
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+    </script>
 </body>
 </html>
