@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSTINCT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+{{STYLE}}
+</style>
+</head>
+<body>
+    <div class="scene" aria-hidden="true"></div>
+
+    <div id="loading-screen">
+        <div class="loading-panel">
+            <img class="loading-logo" src="{{ICON}}" alt="">
+            <div class="loading-title">INSTINCT</div>
+            <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+            <div class="loading-text" id="loading-text">Injecting menu…</div>
+        </div>
+    </div>
+
+    <section class="panel" id="panel" aria-label="Instinct menu">
+        <header class="logo">
+            <img src="{{ICON}}" alt="Instinct" draggable="false">
+        </header>
+
+        <div class="section" id="section-label">Main Menu</div>
+
+        <div class="menu" id="menu" role="listbox" aria-label="Menu"></div>
+
+        <div class="keyboard" id="keyboard">
+            <span class="kb-title" id="kb-title">Input</span>
+            <span class="kb-value"><span id="kb-value"></span><span class="caret"></span></span>
+        </div>
+
+        <div class="anticheat">
+            <span class="dot" id="ac-dot"></span>
+            <span>Anticheat: <b id="ac-provider">—</b></span>
+            <span class="sep">·</span>
+            <span>Heartbeat: <b id="ac-heartbeat">—</b></span>
+            <span class="sep">·</span>
+            <span>Detections: <b id="ac-detections">—</b></span>
+        </div>
+
+        <footer class="footer">
+            <span class="shield" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3 5 5.5v6c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5v-6L12 3Z"/>
+                    <path d="m9.6 11.8 1.9 1.9 3.1-3.4"/>
+                </svg>
+            </span>
+            <span class="brand" id="brand">Instinct</span>
+            <span class="count" id="count">1/1</span>
+        </footer>
+    </section>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{{PANEL_JS}}
+</script>
+</body>
+</html>
