@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSTINCT DUI</title>
+<style>
+/* ── extracted from puta.lua (the Instinct DUI) ─────────────────────────── */
+{{STYLE}}
+</style>
+<style>
+/* ── page shell: not part of the extracted DUI ───────────────────────────── */
+html, body {
+    margin: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+body {
+    /* the DUI is drawn in vh units; zoom scales the whole overlay */
+    zoom: 1.12;
+}
+
+body.demo {
+    background:
+        radial-gradient(1100px 620px at 18% 8%, rgba(63, 155, 255, 0.18), transparent 62%),
+        radial-gradient(900px 520px at 88% 92%, rgba(255, 255, 255, 0.07), transparent 60%),
+        #0b0d10;
+}
+
+.demo-chrome { display: none; }
+body.demo .demo-chrome { display: block; }
+
+.page-hint {
+    position: fixed;
+    top: 4vh;
+    left: 14.25vh;
+    font-size: 1.35vh;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.38);
+    font-family: sans-serif;
+}
+
+.page-hint b {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+}
+
+.demo-bar {
+    position: fixed;
+    bottom: 2.2vh;
+    left: 14.25vh;
+    display: flex;
+    gap: 0.6vh;
+    flex-wrap: wrap;
+    max-width: 40vh;
+}
+
+.demo-bar button {
+    font: inherit;
+    font-family: sans-serif;
+    font-size: 1.15vh;
+    padding: 0.65vh 1.1vh;
+    border-radius: 0.5vh;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.demo-bar button:hover {
+    background: rgba(63, 155, 255, 0.2);
+    border-color: rgba(63, 155, 255, 0.5);
+}
+
+.demo-keys {
+    position: fixed;
+    bottom: 2.2vh;
+    right: 4vh;
+    font-family: sans-serif;
+    font-size: 1.15vh;
+    color: rgba(255, 255, 255, 0.35);
+    text-align: right;
+    line-height: 1.7;
+}
+
+.demo-keys span {
+    display: inline-block;
+    padding: 0.1vh 0.5vh;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.3vh;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── loading screen shown while the DUI is being injected ───────────────── */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 8, 11, 0.94);
+    color: #fff;
+    font-family: sans-serif;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+#loading-screen.hidden { opacity: 0; }
+#loading-screen.done { display: none; }
+
+.loading-panel {
+    width: 30vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.15vh;
+    text-align: center;
+}
+
+.loading-logo {
+    width: 7.5vh;
+    height: 7.5vh;
+    object-fit: contain;
+    filter: drop-shadow(0 0 1.6vh rgba(var(--main-rgb), 0.55));
+    animation: loading-pulse 1.9s ease-in-out infinite;
+}
+
+.loading-title {
+    font-size: 1.7vh;
+    font-weight: 600;
+    letter-spacing: 0.55em;
+    text-indent: 0.55em;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.loading-bar {
+    width: 100%;
+    height: 0.35vh;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.loading-bar-fill {
+    width: 34%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--main-color);
+    box-shadow: 0 0 1vh rgba(var(--main-rgb), 0.8);
+    animation: loading-slide 1.15s ease-in-out infinite;
+}
+
+.loading-text {
+    font-size: 1.02vh;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+@keyframes loading-slide {
+    0%   { transform: translateX(-120%); }
+    100% { transform: translateX(320%); }
+}
+
+@keyframes loading-pulse {
+    0%, 100% { opacity: 0.75; transform: scale(0.97); }
+    50%      { opacity: 1;    transform: scale(1.03); }
+}
+</style>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loading-panel">
+            <img class="loading-logo" src="__ICON__" alt="">
+            <div class="loading-title">INSTINCT</div>
+            <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+            <div class="loading-text" id="loading-text">Injecting menu…</div>
+        </div>
+    </div>
+
+    <div id="menu-root">
+{{MARKUP}}
+    </div>
+
+    <div class="demo-chrome">
+        <div class="page-hint">Instinct DUI · <b>demo mode</b></div>
+        <div class="demo-bar">
+            <button data-demo="notify">Notify</button>
+            <button data-demo="progress">Progress</button>
+            <button data-demo="input">Input</button>
+            <button data-demo="watermark">Watermark</button>
+            <button data-demo="theme">Theme</button>
+        </div>
+        <div class="demo-keys">
+            <span>&uarr;</span> <span>&darr;</span> move &middot; <span>&larr;</span> <span>&rarr;</span> change value / switch tab<br>
+            click an option &middot; click a tab &middot; drag the sliders
+        </div>
+    </div>
+
+<script>
+{{MENU_JS}}
+</script>
+<script>
+/* loading screen: hides itself as soon as the Lua side sends the menu */
+(() => {
+    const screen = document.getElementById('loading-screen');
+    if (!screen) return;
+
+    const label = document.getElementById('loading-text');
+    const shownAt = performance.now();
+    let finished = false;
+
+    /* true once the Lua side sends real data; keeps the demo overlay off */
+    window.__duiLoaded = false;
+
+    /* inside FiveM/Macho the page must show ONLY the real DUI — never the demo */
+    window.__duiInGame = /CitizenFX|FiveM|Macho/i.test(navigator.userAgent);
+
+    window.setLoadingText = function (text) {
+        if (label && text) label.textContent = text;
+    };
+
+    window.hideLoading = function () {
+        if (finished) return;
+        finished = true;
+
+        // keep the animation readable, even on a fast injection
+        const delay = Math.max(0, 700 - (performance.now() - shownAt));
+
+        setTimeout(() => {
+            screen.classList.add('hidden');
+            setTimeout(() => screen.classList.add('done'), 400);
+        }, delay);
+    };
+
+    if (typeof window.buildMenu === 'function') {
+        const build = window.buildMenu;
+        window.buildMenu = function () {
+            const fromDemo = window.__demoBuilding === true;
+
+            window.hideLoading();
+
+            if (!fromDemo) {
+                /* the game is driving the panel now: no demo chrome, no demo input */
+                window.__duiLoaded = true;
+                document.body.classList.remove('demo');
+            }
+
+            return build.apply(this, arguments);
+        };
+    }
+
+    // safety net: never leave the overlay up forever
+    setTimeout(() => window.hideLoading(), 12000);
+})();
+</script>
+<script>
+{{ADAPTER_JS}}
+</script>
+<script>
+{{DEMO_JS}}
+</script>
+</body>
+</html>
