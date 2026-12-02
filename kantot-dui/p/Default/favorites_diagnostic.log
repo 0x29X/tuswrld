@@ -1,0 +1,19 @@
+2026-12-02 14:49:55.533: [INFO] CurrentProfilePath: C:\Users\Mickey Batanes\Downloads\ins\dui\menu-ui\dist\p\Default
+2026-12-02 14:49:55.533: [INFO] Profiles total count: 1
+2026-12-02 14:49:55.533: [INFO] Profile: name=Profile 1 path=C:\Users\Mickey Batanes\Downloads\ins\dui\menu-ui\dist\p\Default lastActive=null
+2026-12-02 14:49:55.533: [INFO] LastUsedProfileDir: C:\Users\Mickey Batanes\Downloads\ins\dui\menu-ui\dist\p\Default
+2026-12-02 14:49:55.533: [INFO] VisibilityChanged: 0
+2026-12-02 14:49:55.573: [INFO] BookmarkNodeAdded, ABU: 0
+2026-12-02 14:49:55.573: [INFO] OnDoneLoading sync enabled: 0
+2026-12-02 14:49:55.573: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-02 14:49:55.573: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-02 14:49:55.573: [INFO] BookmarksSnapshot Startup total=1 bar=1 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-02 14:49:55.579: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-02 14:49:58.584: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-02 14:49:58.590: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-02 14:49:58.595: [INFO] Primary account changed.
+2026-12-02 14:49:58.595: [INFO] OnPrimaryAccountChanged PrimaryAccountChangeEvent::Type::kSet
+2026-12-02 14:49:58.617: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-02 14:49:58.636: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-02 14:50:04.162: [INFO] BookmarkNodeAdded, ABU: 0
+2026-12-02 14:50:21.714: [INFO] Sync initialization duration: 22983ms
